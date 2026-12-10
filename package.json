@@ -1,0 +1,21 @@
+{
+  "name": "@docsy/get-hugo",
+  "version": "0.160.1",
+  "description": "Fetches Hugo and runs it; versioned as Hugo is",
+  "license": "Apache-2.0",
+  "repository": "github:docsy/get-hugo",
+  "engines": {
+    "node": ">=26"
+  },
+  "files": [
+    "get.mjs",
+    "lib.mjs",
+    "run-hugo.mjs"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}
