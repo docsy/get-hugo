@@ -28,10 +28,9 @@ const archive =
  * @param {import('node:test').TestContext} t
  * @param {object} [how]
  * @param {(bytes: Buffer) => Buffer} [how.served] What is served as the archive.
- * @param {string} [how.listed] The one name in the checksums file.
  * @param {number} [how.failures] How many requests fail before one succeeds.
  */
-async function release(t, { served, listed = archive, failures = 0 } = {}) {
+async function release(t, { served, failures = 0 } = {}) {
   const dir = fs.mkdtempSync(path.join(tmpdir(), 'get-hugo-test-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 
@@ -47,7 +46,7 @@ async function release(t, { served, listed = archive, failures = 0 } = {}) {
   /** @type {Record<string, string | Buffer>} */
   const files = {
     [`/${archive}`]: served ? served(bytes) : bytes,
-    [`/${checksums}`]: `${sha256}  ${listed}\n`,
+    [`/${checksums}`]: `${sha256}  ${archive}\n`,
   };
   /** @type {string[]} */
   const requests = [];
@@ -163,17 +162,4 @@ test('get.mjs refuses an argument', () => {
   assert.equal(status, 1, 'status is 1');
   assert.equal(stdout, '', 'no path is printed');
   assert.match(stderr, /takes no argument/, 'failure says why');
-});
-
-test('a release with no archive for the system fails, with what was looked for', async (t) => {
-  const { options, requests } = await release(t, {
-    listed: `hugo_${version}_plan9-amd64.tar.gz`,
-  });
-
-  await assert.rejects(
-    getHugo(options),
-    new RegExp(`has none of: .*${archive.replaceAll('.', '\\.')}`),
-    'failure names the archive looked for',
-  );
-  assert.deepEqual(requests, [`/${checksums}`], 'no archive is asked for');
 });

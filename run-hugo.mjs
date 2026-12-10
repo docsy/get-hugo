@@ -9,28 +9,15 @@ import path from 'node:path';
 
 import { hugoPath, hugoVersion, name } from './lib.mjs';
 
-/**
- * @param {string[]} lines
- * @returns {never}
- */
-function fail(...lines) {
-  console.error(`${name}: ${lines.join('\n')}`);
-  process.exit(1);
-}
-
-let hugo;
-try {
-  hugo = hugoPath();
-} catch (error) {
-  fail(/** @type {Error} */ (error).message);
-}
+const hugo = hugoPath();
 if (!fs.existsSync(hugo)) {
   const get = path.relative('', path.join(import.meta.dirname, 'get.mjs'));
-  fail(
-    `Hugo ${hugoVersion()} has not been fetched.`,
-    `Missing: ${hugo}`,
-    `To fetch it, run: node ${get}`,
+  console.error(
+    `${name}: Hugo ${hugoVersion()} has not been fetched.\n` +
+      `Missing: ${hugo}\n` +
+      `To fetch it, run: node ${get}`,
   );
+  process.exit(1);
 }
 
 const child = spawn(hugo, process.argv.slice(2), { stdio: 'inherit' });

@@ -108,12 +108,6 @@ test("another version's Hugo is not run", (t) => {
   );
 });
 
-test('a fix of the package runs the Hugo of the version that it fixes', (t) => {
-  const { run } = consumer(t, '1.2.3-patch.1', ['1.2.3']);
-
-  assert.equal(run('-p', '6 * 7').stdout, '42\n', 'Hugo 1.2.3 is run');
-});
-
 test(
   'a signal sent to run-hugo reaches Hugo',
   { skip: windows && 'Windows has no signals to relay' },

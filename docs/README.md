@@ -46,12 +46,10 @@ It takes no argument, and fetches the Hugo of the package's own version:
    `node_modules` folder that holds the package, and prints the binary's path.
 
 When that Hugo is there already, it downloads nothing and prints the path. A
-request that fails is made again, up to three times, after waits of 2, 5 and 10
-seconds.
+request that fails is made again, a few times.
 
-It fetches Hugo's standard edition, for any system that the release has a
-`.tar.gz` or a `.zip` archive for; on macOS, an installer package too. To
-unpack, it uses the system's `tar`, and on macOS `pkgutil`.
+It fetches Hugo's standard edition, for any system that the release has an
+archive for.
 
 ## What `run-hugo.mjs` does
 
