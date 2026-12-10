@@ -1,5 +1,16 @@
 // @ts-check
-// Which Hugo this package is for, where it keeps it, and how it fetches it.
+// This module is what get.mjs and run-hugo.mjs share: which Hugo the package is
+// for, where it keeps it, and how it fetches it.
+//
+// - name: the name of the package, for its messages
+// - hugoVersion(version?): the version of Hugo, from that of the package
+// - hugoPath(version?, from?): where that Hugo is kept
+// - pickArchive(names, version, system?): the archive of a release for a system
+// - getHugo(options?): puts Hugo in the cache, and returns its path
+//
+// The version in package.json is the only place that names a Hugo version. For
+// why Hugo is kept in node_modules and what the download is checked against,
+// see docs/README.md.
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
