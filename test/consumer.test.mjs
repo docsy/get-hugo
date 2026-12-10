@@ -23,9 +23,12 @@ const root = path.join(import.meta.dirname, '..');
 const sh = (command, cwd) =>
   spawnSync(command, { cwd, shell: true, encoding: 'utf8' });
 
+// The real path, which is what the scripts report: a temp folder is reached
+// through a link on macOS, and can be by a short name on Windows.
 const dir = fs.realpathSync.native(
   fs.mkdtempSync(path.join(tmpdir(), 'get-hugo-test-')),
 );
+// Retried, since Windows can keep a file that just ran busy for a moment.
 test.after(() =>
   fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }),
 );

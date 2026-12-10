@@ -13,7 +13,7 @@ import { getHugo } from '../lib.mjs';
 const version = '1.2.3';
 const windows = process.platform === 'win32';
 const binary = windows ? 'hugo.exe' : 'hugo';
-const content = 'a stand-in for Hugo';
+const content = 'a mock Hugo';
 const checksums = `hugo_${version}_checksums.txt`;
 // What this system's get asks a release for, written out apart from the code.
 const archive =
@@ -39,7 +39,7 @@ async function release(t, { served, failures = 0 } = {}) {
     ? path.join(process.env.SystemRoot ?? 'C:/Windows', 'System32/tar.exe')
     : 'tar';
   const packed = spawnSync(tar, ['-a', '-cf', archive, binary], { cwd: dir });
-  assert.equal(packed.status, 0, 'stand-in archive is packed');
+  assert.equal(packed.status, 0, 'mock archive is packed');
   const bytes = fs.readFileSync(path.join(dir, archive));
   const sha256 = createHash('sha256').update(bytes).digest('hex');
 
@@ -58,10 +58,7 @@ async function release(t, { served, failures = 0 } = {}) {
     response.end(response.statusCode === 200 ? files[url] : undefined);
   }).listen(0, '127.0.0.1');
   await once(server, 'listening');
-  t.after(() => {
-    server.closeAllConnections();
-    server.close();
-  });
+  t.after(() => server.close());
 
   const { port } = /** @type {import('node:net').AddressInfo} */ (
     server.address()

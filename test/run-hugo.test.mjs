@@ -7,26 +7,26 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import manifest from '../package.json' with { type: 'json' };
+import { mockHugo, say } from './mock-hugo.mjs';
 
 const root = path.join(import.meta.dirname, '..');
 const windows = process.platform === 'win32';
-// What a test asks the stand-in to do. It prints a string, which Node leaves
-// as it is: in a terminal, a number would come out coloured.
-const say = ['-e', "console.log('ran')"];
 
 /**
- * A folder with the package in its node_modules, at `version`, and a stand-in
- * Hugo in the cache for each of `cached`: Node itself, so that a test's
- * arguments say what "Hugo" does.
+ * A folder with the package in its node_modules, at `version`, and the mock
+ * Hugo in its cache for each of the `cached` versions.
  *
  * @param {import('node:test').TestContext} t
  * @param {string} version
  * @param {string[]} cached
  */
 function consumer(t, version, cached) {
+  // The real path, which is what the scripts report: a temp folder is reached
+  // through a link on macOS, and can be by a short name on Windows.
   const dir = fs.realpathSync.native(
     fs.mkdtempSync(path.join(tmpdir(), 'get-hugo-test-')),
   );
+  // Retried, since Windows can keep a file that just ran busy for a moment.
   t.after(() =>
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }),
   );
@@ -42,16 +42,15 @@ function consumer(t, version, cached) {
   );
 
   for (const hugoVersion of cached) {
-    const hugo = path.join(
-      dir,
-      'node_modules/.cache',
-      manifest.name,
-      hugoVersion,
-      windows ? 'hugo.exe' : 'hugo',
+    mockHugo(
+      path.join(
+        dir,
+        'node_modules/.cache',
+        manifest.name,
+        hugoVersion,
+        windows ? 'hugo.exe' : 'hugo',
+      ),
     );
-    fs.mkdirSync(path.dirname(hugo), { recursive: true });
-    if (windows) fs.copyFileSync(process.execPath, hugo);
-    else fs.symlinkSync(process.execPath, hugo);
   }
 
   const script = path.join(installed, 'run-hugo.mjs');
@@ -117,7 +116,7 @@ test(
   async (t) => {
     const { dir, script } = consumer(t, '1.2.3', ['1.2.3']);
 
-    // The stand-in ends by itself, should a broken relay leave it behind.
+    // The mock ends by itself, should a broken relay leave it behind.
     const hugo =
       "process.on('SIGTERM', () => process.exit(42));" +
       "console.log('ready'); setTimeout(() => {}, 20_000)";
