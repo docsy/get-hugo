@@ -10,6 +10,9 @@ import manifest from '../package.json' with { type: 'json' };
 
 const root = path.join(import.meta.dirname, '..');
 const windows = process.platform === 'win32';
+// What a test asks the stand-in to do. It prints a string, which Node leaves
+// as it is: in a terminal, a number would come out coloured.
+const say = ['-e', "console.log('ran')"];
 
 /**
  * A folder with the package in its node_modules, at `version`, and a stand-in
@@ -66,8 +69,8 @@ function consumer(t, version, cached) {
 test('Hugo runs with the arguments given, and its exit status comes through', (t) => {
   const { run } = consumer(t, '1.2.3', ['1.2.3']);
 
-  const printed = run('-p', '6 * 7');
-  assert.equal(printed.stdout, '42\n', 'arguments reach Hugo');
+  const printed = run(...say);
+  assert.equal(printed.stdout, 'ran\n', 'arguments reach Hugo');
   assert.equal(printed.status, 0, 'status of a Hugo that succeeds is 0');
   assert.equal(
     run('-e', 'process.exit(7)').status,
@@ -79,7 +82,7 @@ test('Hugo runs with the arguments given, and its exit status comes through', (t
 test('with no Hugo in the cache, run-hugo fails and says what to run', (t) => {
   const { run } = consumer(t, '1.2.3', []);
 
-  const { status, stdout, stderr } = run('-p', '6 * 7');
+  const { status, stdout, stderr } = run(...say);
   assert.equal(status, 1, 'status is 1');
   assert.equal(stdout, '', 'nothing is run');
   assert.match(
@@ -98,7 +101,7 @@ test('with no Hugo in the cache, run-hugo fails and says what to run', (t) => {
 test("another version's Hugo is not run", (t) => {
   const { run } = consumer(t, '1.2.4', ['1.2.3']);
 
-  const { status, stdout, stderr } = run('-p', '6 * 7');
+  const { status, stdout, stderr } = run(...say);
   assert.equal(status, 1, 'status is 1');
   assert.equal(stdout, '', 'nothing is run');
   assert.match(
