@@ -24,11 +24,17 @@ other tests need neither.
 
 ## Cut a version
 
-The `version` in `package.json` is the one place that names the Hugo version:
-both scripts read it.
+The `version` in `package.json` names the Hugo version: both scripts read it.
 
-1. Set `version` to the Hugo version, _`X.Y.Z`_. For fix _`N`_ of the package
-   for a Hugo version that is still in use, set it to `X.Y.Z-patch.N`.
+1. Set it to the Hugo version, _`X.Y.Z`_, which sets it in the lock file too:
+
+   ```sh
+   npm version X.Y.Z --no-git-tag-version
+   ```
+
+   For fix _`N`_ of the package for a Hugo version that is still in use, the
+   version is `X.Y.Z-patch.N`.
+
 2. Once that change is on `main`, tag its commit with `v` and the version, and
    push the tag:
 
